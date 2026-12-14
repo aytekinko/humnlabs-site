@@ -17,7 +17,7 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="HUMNLABS logo: a glowing cyan circle with a crosshair on a black background">
     <meta property="og:type" content="website">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://formspree.io; form-action 'self' https://formspree.io; object-src 'none'; base-uri 'self'; frame-src 'none';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'self'; frame-src 'none';">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://humnlabs.io/og-image.jpg">
     <meta name="twitter:title" content="HUMNLABS — Can AI Agents Act Human? Human Presence Research">
@@ -126,13 +126,13 @@
             <nav class="main-nav" id="main-nav" aria-label="Main Navigation">
                 <a href="#research-question" class="nav-link">The Question</a>
                 <a href="#investigating" class="nav-link">Research</a>
-                <a href="#waitlist" class="nav-link">Report</a>
+                <a href="#report" class="nav-link">Report</a>
                 <a href="#limits" class="nav-link">Limits</a>
                 <a href="/experiment" class="nav-link">Experiment</a>
             </nav>
 
             <div class="header-actions">
-                <a href="#waitlist" class="btn-primary-mini">Get Release Notice</a>
+                <a href="#report" class="btn-primary-mini">View Report Status</a>
             </div>
 
             <button class="mobile-nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav">
@@ -170,8 +170,8 @@
                         <span>Try the 3-Minute Experiment</span>
                         <svg class="svg-icon icon-slide" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
                     </a>
-                    <a href="#waitlist" class="btn-secondary">
-                        <span>Get Release Notice</span>
+                    <a href="#report" class="btn-secondary">
+                        <span>View Report Status</span>
                     </a>
                 </div>
                 <p class="hero-supporting-line reveal-fade">About 3 minutes · No identity required · Experiment data stays in your browser</p>
@@ -317,7 +317,7 @@
                         <div class="card-accent-line"></div>
                         <div class="num">03</div>
                         <h3>Not sent to or stored by HUMNLABS</h3>
-                        <p>Experiment samples are not transmitted to HUMNLABS or stored by us. No account, identity, or biometric information is requested. Standard web hosting request logs are described in our <a href="/privacy/" class="waitlist-privacy-link">Privacy Policy</a>.</p>
+                        <p>Experiment samples are not transmitted to HUMNLABS or stored by us. No account, identity, or biometric information is requested. Standard web hosting request logs are described in our <a href="/privacy/" class="research-privacy-link">Privacy Policy</a>.</p>
                     </div>
 
                     <div class="narrative-card glass-panel reveal-fade">
@@ -391,7 +391,7 @@
                         </div>
                     </a>
 
-                    <a href="#waitlist" class="research-project-card glass-panel reveal-fade research-project-card--link">
+                    <a href="#report" class="research-project-card glass-panel reveal-fade research-project-card--link">
                         <div class="card-glow"></div>
                         <div class="research-project-meta">
                             <span class="research-project-type">Research Report</span>
@@ -406,7 +406,7 @@
                         </p>
                         <div class="research-project-footer research-project-footer--split">
                             <span>HUMNLABS</span>
-                            <span class="research-project-link">Get Release Notice <svg class="svg-icon icon-10-trailing" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></span>
+                            <span class="research-project-link">View Report Status <svg class="svg-icon icon-10-trailing" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></span>
                         </div>
                     </a>
                 </div>
@@ -414,42 +414,15 @@
         </section>
 
         <!-- =============================================
-             HUMAN PRESENCE & TRUST REPORT — WAITLIST
+             HUMAN PRESENCE & TRUST REPORT — PUBLICATION STATUS
              ============================================= -->
-        <section class="waitlist-section" id="waitlist">
-            <div class="waitlist-container glass-panel reveal-fade">
-                <div class="waitlist-glow"></div>
-                <div class="tag">REPORT RELEASE NOTICE</div>
+        <section class="report-section" id="report">
+            <div class="report-container glass-panel reveal-fade" id="waitlist">
+                <div class="report-glow"></div>
+                <div class="tag">PLANNED RESEARCH REPORT</div>
                 <h2 class="section-title">Human Presence &amp; Trust Report</h2>
-                <p class="section-desc">We are planning a research report examining questions around human presence, behavioral signals, and trust in AI-mediated online interactions. No publication date has been set, and its scope may change. Join the email list to receive a release notice if the report is published.</p>
-
-                <form class="waitlist-form" action="https://formspree.io/f/xeedzvqb" method="POST" data-formspree>
-                    <div class="input-wrapper">
-                        <svg class="svg-icon input-icon" aria-hidden="true" focusable="false"><use href="#icon-envelope"></use></svg>
-                        <input type="email" name="email" placeholder="Enter your email address" required id="user-email" class="email-input" aria-describedby="waitlist-privacy-notice">
-                    </div>
-                    <button type="submit" class="btn-submit">
-                        <span class="btn-text">Get the Report Release Notice</span>
-                        <svg class="svg-icon btn-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg>
-                    </button>
-                </form>
-
-                <p class="waitlist-supporting-line">Independent research publication. No product. No hype.</p>
-
-                <p class="waitlist-privacy-notice" id="waitlist-privacy-notice">
-                    By registering, you consent to Smyrna Digitale using your email solely to send the requested notification if the planned report is published. Your submission is processed through Formspree. You can withdraw your consent and request deletion at any time. Read the <a href="/privacy/" class="waitlist-privacy-link">Privacy Policy</a>.
-                </p>
-
-                <div class="form-feedback" id="form-message">
-                    <div class="success-message">
-                        <svg class="svg-icon icon-leading-6" aria-hidden="true" focusable="false"><use href="#icon-circle-check"></use></svg>
-                        <span>You are registered for the report release notice. We will notify you if the report is published.</span>
-                    </div>
-                </div>
-
-                <div class="security-caption">
-                    <svg class="svg-icon icon-13-leading" aria-hidden="true" focusable="false"><use href="#icon-shield-halved"></use></svg> No advertising tracking. No data selling. Your email is used only to send the requested notification if the report is published.
-                </div>
+                <p class="section-desc">We are planning a research report examining questions around human presence, behavioral signals, and trust in AI-mediated online interactions. No publication date has been set, and its scope may change. If the report is published, it will be available on this website without registration.</p>
+                <p class="report-supporting-line">Independent research publication. No product. No hype.</p>
             </div>
         </section>
 
@@ -544,7 +517,7 @@
                 <h3>Research</h3>
                 <a href="#research-question">The Question</a>
                 <a href="#investigating">What We’re Investigating</a>
-                <a href="#waitlist">Report Release Notice</a>
+                <a href="#report">Research Report</a>
                 <a href="#limits">Limits</a>
             </div>
 
