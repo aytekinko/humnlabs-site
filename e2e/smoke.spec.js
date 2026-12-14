@@ -57,21 +57,17 @@ test('mobile navigation opens and closes with Escape', async ({ page }) => {
   await expect(navigation).toBeHidden();
 });
 
-test('waitlist email uses native validation without submission', async ({ page }) => {
-  await page.goto('/');
-
-  const email = page.locator('form.waitlist-form input[name="email"]');
-
-  await expect(email).toHaveAttribute('type', 'email');
-  await expect(email).toHaveAttribute('required', '');
-  expect(await email.evaluate((input) => input.required)).toBe(true);
-  expect(await email.evaluate((input) => input.checkValidity())).toBe(false);
-
-  await email.fill('not-an-email');
-  expect(await email.evaluate((input) => input.checkValidity())).toBe(false);
-
-  await email.fill('person@example.com');
-  expect(await email.evaluate((input) => input.checkValidity())).toBe(true);
+test('report status is public and no registration form is present', async ({ page }) => {
+  for (const url of ['/', '/experiment/', '/privacy/', '/terms/']) {
+    await page.goto(url);
+    await expect(page.locator('form')).toHaveCount(0);
+    await expect(page.locator('input[type="email"], input[name="email"]')).toHaveCount(0);
+  }
+  await page.goto('/#report');
+  await expect(page.locator('#report')).toBeVisible();
+  await expect(page.locator('#report')).toContainText('without registration');
+  await page.goto('/#waitlist');
+  await expect(page.locator('#waitlist')).toBeVisible();
 });
 
 test('privacy and terms links exist and resolve locally', async ({ page }) => {
@@ -95,7 +91,7 @@ test('experiment link exists on the homepage', async ({ page }) => {
   expect(await page.locator('a[href="/experiment"]').count()).toBeGreaterThan(0);
 });
 
-test('completed experiment links to the report release waitlist', async ({ page }) => {
+test('completed experiment links to public report status', async ({ page }) => {
   await page.goto('/experiment/');
 
   await page.locator('#exp-begin-btn').click();
@@ -120,15 +116,15 @@ test('completed experiment links to the report release waitlist', async ({ page 
   const resultContext = result.locator('.result-context');
   await expect(resultContext).toBeVisible();
   await expect(resultContext).toHaveText(
-    'Want to follow the research beyond this experiment? Request a release notice for the planned Human Presence & Trust Report. We will notify you if it is published.',
+    'Want to follow the research beyond this experiment? View the status of the planned Human Presence & Trust Report. If published, it will be available on this website without registration.',
   );
 
-  const reportCta = result.getByRole('link', { name: 'Get the Report Release Notice' });
-  await expect(reportCta).toHaveAttribute('href', '/#waitlist');
+  const reportCta = result.getByRole('link', { name: 'View Report Status' });
+  await expect(reportCta).toHaveAttribute('href', '/#report');
   await reportCta.click();
 
-  await expect(page).toHaveURL(/\/#waitlist$/);
-  await expect(page.locator('#waitlist')).toBeVisible();
+  await expect(page).toHaveURL(/\/#report$/);
+  await expect(page.locator('#report')).toBeVisible();
 });
 
 

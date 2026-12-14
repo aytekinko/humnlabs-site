@@ -59,33 +59,27 @@ test('main page retains required structural invariants', () => {
   const mobileNavToggle = tagsNamed(html, 'button').find((tag) =>
     hasClass(tag, 'mobile-nav-toggle'),
   );
-  const waitlistForm = tagsNamed(html, 'form').find((tag) => hasClass(tag, 'waitlist-form'));
 
   assert.ok(mainContent, 'Expected a main element with id="main-content"');
   assert.ok(mobileNavToggle, 'Expected an element with class="mobile-nav-toggle"');
   assert.equal(getAttribute(mobileNavToggle, 'aria-expanded'), 'false');
-  assert.ok(waitlistForm, 'Expected a form with class="waitlist-form"');
+  assert.ok(tagsNamed(html, 'section').some((tag) => getAttribute(tag, 'id') === 'report'), 'Expected public report status section');
 });
 
-test('waitlist form retains its submission and privacy contract', () => {
+test('public report status does not collect email or submit forms', () => {
+  for (const relativePath of ['index.html', 'experiment/index.html', 'privacy/index.html', 'terms/index.html', '404.html']) {
+    const html = readRepositoryFile(relativePath);
+    assert.equal(tagsNamed(html, 'form').length, 0, relativePath);
+    assert.equal(tagsNamed(html, 'input').some((tag) => getAttribute(tag, 'type') === 'email' || getAttribute(tag, 'name') === 'email'), false, relativePath);
+    assert.doesNotMatch(html, /https?:\/\/formspree\.io\/f\//i);
+  }
   const html = readRepositoryFile('index.html');
-  const waitlistForm = tagsNamed(html, 'form').find((tag) => hasClass(tag, 'waitlist-form'));
-  const emailInput = tagsNamed(html, 'input').find(
-    (tag) => getAttribute(tag, 'name') === 'email',
-  );
-
-  assert.ok(waitlistForm, 'Expected the waitlist form');
-  assert.equal(getAttribute(waitlistForm, 'action'), 'https://formspree.io/f/xeedzvqb');
-  assert.equal((getAttribute(waitlistForm, 'method') || '').toUpperCase(), 'POST');
-  assert.ok(emailInput, 'Expected the email input');
-  assert.equal(getAttribute(emailInput, 'type'), 'email');
-  assert.equal(getAttribute(emailInput, 'name'), 'email');
-  assert.match(emailInput, /\brequired(?:\s*=\s*(["']).*?\1)?(?=\s|\/?>)/i);
-  assert.equal(hasHref(html, '/privacy/'), true, 'Expected a link to /privacy/');
+  assert.match(html, /If the report is published, it will be available on this website without registration/);
+  assert.equal(hasHref(html, '/privacy/'), true);
 });
 
 test('security metadata and external blank-target links retain protections', () => {
-  const htmlFiles = ['index.html', 'privacy/index.html', 'terms/index.html'];
+  const htmlFiles = ['index.html', 'privacy/index.html', 'terms/index.html', 'experiment/index.html'];
   const mainHtml = readRepositoryFile('index.html');
   const cspMeta = tagsNamed(mainHtml, 'meta').find(
     (tag) => (getAttribute(tag, 'http-equiv') || '').toLowerCase() === 'content-security-policy',
@@ -95,11 +89,15 @@ test('security metadata and external blank-target links retain protections', () 
   const csp = getAttribute(cspMeta, 'content') || '';
   assert.match(csp, /(?:^|;)\s*object-src\s+'none'\s*(?:;|$)/i);
   assert.match(csp, /(?:^|;)\s*base-uri\s+'self'\s*(?:;|$)/i);
-  assert.match(csp, /(?:^|;)\s*connect-src\s+[^;]*https:\/\/formspree\.io(?:\s|;|$)/i);
-  assert.match(csp, /(?:^|;)\s*form-action\s+[^;]*https:\/\/formspree\.io(?:\s|;|$)/i);
+  assert.match(csp, /(?:^|;)\s*connect-src\s+'none'\s*(?:;|$)/i);
+  assert.match(csp, /(?:^|;)\s*form-action\s+'none'\s*(?:;|$)/i);
 
   for (const relativePath of htmlFiles) {
     const html = readRepositoryFile(relativePath);
+    const policy = tagsNamed(html, 'meta').find((tag) => (getAttribute(tag, 'http-equiv') || '').toLowerCase() === 'content-security-policy');
+    const pageCsp = getAttribute(policy, 'content') || '';
+    assert.match(pageCsp, /(?:^|;)\s*connect-src\s+'none'\s*(?:;|$)/i);
+    assert.match(pageCsp, /(?:^|;)\s*form-action\s+'none'\s*(?:;|$)/i);
     const externalBlankLinks = tagsNamed(html, 'a').filter((tag) => {
       const href = getAttribute(tag, 'href') || '';
       return getAttribute(tag, 'target') === '_blank' && /^https?:\/\//i.test(href);
@@ -212,14 +210,14 @@ test('report and experiment-data wording avoids retired or unsupported claims', 
   }
 });
 
-test('waitlist submit button resets to the release-notice label', () => {
+test('shared script has no registration submission or external transport code', () => {
   const script = readRepositoryFile('script.js');
-
-  assert.ok(
-    script.includes('btnText.textContent = "Get the Report Release Notice";'),
-    'Expected resetSubmitButton to restore "Get the Report Release Notice"',
-  );
-  assert.equal(script.includes('Access the Report'), false);
+  assert.doesNotMatch(script, /formspree|waitlistForm|FormData|\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/i);
+  const css = readRepositoryFile('style.css');
+  assert.doesNotMatch(css, /\.waitlist-form|\.email-input|\.btn-submit|\.form-feedback/);
+  const privacy = readRepositoryFile('privacy/index.html');
+  assert.match(privacy, /Discontinuing the integration does not itself erase previously submitted data/);
+  assert.match(privacy, /without undue delay/);
 });
 
 test('public pages keep unique ids and resolvable homepage fragment links', () => {
@@ -242,7 +240,8 @@ test('public pages keep unique ids and resolvable homepage fragment links', () =
     'engine-status',
     'boundaries',
     'dashboard',
-    'waitlist',
+    'waitlist', // Legacy fragment only, no registration form.
+    'report',
   ];
 
   for (const anchor of legacyAnchors) {
