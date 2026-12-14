@@ -183,7 +183,7 @@
         <span class="welcome-stat"><svg class="svg-icon icon-leading-4" aria-hidden="true" focusable="false"><use href="#icon-clock"></use></svg> ~3 minutes</span>
         <span class="welcome-stat"><svg class="svg-icon icon-leading-4" aria-hidden="true" focusable="false"><use href="#icon-wave-square"></use></svg> 3 signals</span>
         <span class="welcome-stat"><svg class="svg-icon icon-leading-4" aria-hidden="true" focusable="false"><use href="#icon-shield-halved"></use></svg> No identity required</span>
-        <span class="welcome-stat"><svg class="svg-icon icon-leading-4" aria-hidden="true" focusable="false"><use href="#icon-wifi-slash"></use></svg> No data transmitted</span>
+        <span class="welcome-stat"><svg class="svg-icon icon-leading-4" aria-hidden="true" focusable="false"><use href="#icon-wifi-slash"></use></svg> No signal upload</span>
     </div>
     <button class="btn-exp-primary" id="exp-begin-btn">
         Begin Experiment <svg class="svg-icon icon-trailing-4" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg>
@@ -288,7 +288,7 @@
         Typing Rhythm &mdash; Signal 3 of 3
     </div>
     <p class="typing-instruction">
-        Type the phrase below naturally &mdash; no need to rush, just write as you normally would.
+        Type only the example phrase shown below, at your normal pace. Please do not enter personal information or passwords.
     </p>
     <div class="exp-card exp-card--left">
         <div id="typing-phrase-display"></div>
@@ -410,15 +410,15 @@
                 <div class="privacy-grid-item">
                     <svg class="svg-icon" aria-hidden="true" focusable="false"><use href="#icon-database"></use></svg>
                     <div class="privacy-grid-item-text">
-                        <span class="privacy-grid-item-label">No personal data stored</span>
+                        <span class="privacy-grid-item-label">No persistent signal storage</span>
                         <span class="privacy-grid-item-desc">The experiment does not create cookies or persist its signal samples in browser storage. Standard web hosting request logs may still be processed as described in our Privacy Policy.</span>
                     </div>
                 </div>
                 <div class="privacy-grid-item">
                     <svg class="svg-icon" aria-hidden="true" focusable="false"><use href="#icon-wifi-slash"></use></svg>
                     <div class="privacy-grid-item-text">
-                        <span class="privacy-grid-item-label">No data transmitted</span>
-                        <span class="privacy-grid-item-desc">The interaction samples are not stored or transmitted.</span>
+                        <span class="privacy-grid-item-label">No signal upload</span>
+                        <span class="privacy-grid-item-desc">The experiment processes interaction samples in page memory and does not upload them to HUMNLABS or write them to persistent browser storage.</span>
                     </div>
                 </div>
                 <div class="privacy-grid-item">
@@ -432,7 +432,7 @@
         </div>
 
         <p class="result-disclaimer">
-            <strong>Privacy Note:</strong> Processed locally in this browser. The interaction samples are not stored or transmitted.
+            <strong>Privacy Note:</strong> Processed locally in this browser. The experiment processes interaction samples in page memory and does not upload them to HUMNLABS or write them to persistent browser storage.
         </p>
 
         <p class="result-context">
@@ -459,7 +459,7 @@
         <details class="faq-item">
             <summary class="faq-question">Does this verify identity or measure biometrics? <svg class="svg-icon faq-arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-down"></use></svg></summary>
             <div class="faq-answer">
-                <p>No. This experiment measures transient interaction patterns during your active session — such as reaction timing, cursor movement consistency, and typing rhythm. It does NOT ask for, collect, or inspect your identity, credentials, or biometric profiles. No behavioral profile or historical data is ever compiled.</p>
+                <p>No. This experiment measures transient interaction patterns during your active session — such as reaction timing, cursor movement consistency, and typing rhythm. It does NOT ask for, collect, or inspect your identity, credentials, or biometric profiles. The experiment produces an educational summary for the current session, not a persistent identity or behavioral profile.</p>
             </div>
         </details>
         <details class="faq-item">
