@@ -64,9 +64,9 @@ jobs:
           const visible=selector=>'(()=>{const e=document.querySelector('+JSON.stringify(selector)+');return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==="visible"&&!e.disabled})()';
           const click=async selector=>{
             await poll(()=>ev(visible(selector)),'visible '+selector);
-            await ev('document.querySelector('+JSON.stringify(selector)+').scrollIntoView({block:"center",inline:"center"})');
-            await sleep(180);
-            const p=await ev('(()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()');
+            await ev('document.querySelector('+JSON.stringify(selector)+').scrollIntoView({block:"center",inline:"center",behavior:"instant"})');
+            const pointExpr='(()=>{const e=document.querySelector('+JSON.stringify(selector)+');const r=e.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const h=document.elementFromPoint(x,y);return h&&e.contains(h)?{x,y}:null})()';
+            const p=await poll(()=>ev(pointExpr),'click hit-test '+selector,5000);
             await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x,y:p.y});
             await call('Input.dispatchMouseEvent',{type:'mousePressed',x:p.x,y:p.y,button:'left',clickCount:1});
             await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x,y:p.y,button:'left',clickCount:1});
@@ -144,7 +144,9 @@ jobs:
               if(m.id){const p=pending.get(m.id);if(p){clearTimeout(p.timer);pending.delete(m.id);if(m.error)p.reject(Error('CDP command failed'));else p.resolve(m.result);}return;}
               if(m.method==='Fetch.requestPaused'){
                 const q=m.params.request;
-                const allowed=safeUrl(q.url)&&['GET','HEAD'].includes(q.method);
+                const u=new URL(q.url);
+                const paths=new Set(['/','/experiment/','/experiment','/privacy/','/terms/','/404.html','/script.js','/experiment/experiment.js','/style.css','/favicon.ico','/favicon-32x32.png','/apple-touch-icon.png','/og-image.jpg','/fonts/inter-latin-variable.woff2','/fonts/lora-latin-variable.woff2','/fonts/outfit-latin-variable.woff2']);
+                const allowed=safeUrl(q.url)&&['GET','HEAD'].includes(q.method)&&!q.hasPostData&&!q.postData&&paths.has(u.pathname)&&['',suffix].includes(u.search);
                 if(!allowed)browserBlocked++;
                 else requests++;
                 call(allowed?'Fetch.continueRequest':'Fetch.failRequest',allowed?{requestId:m.params.requestId}:{requestId:m.params.requestId,errorReason:'BlockedByClient'}).catch(()=>{handlerError=true;});
@@ -191,6 +193,7 @@ jobs:
             await poll(()=>ev('document.querySelector("#phase-result").classList.contains("exp-phase--active")'),'result phase',12000);
             ensure(await ev('document.querySelector("#phase-result .result-context").innerText.includes("without registration")'),'Result report text missing');
             await snapshot('result');
+            ensure(await ev('document.querySelector(\'#phase-result a[href="/#report"]\').href==="https://humnlabs.io/#report"'),'Report CTA destination mismatch');
             await click('#phase-result a[href="/#report"]');
             await poll(()=>ev('location.origin==="https://humnlabs.io"&&location.pathname==="/"&&location.hash==="#report"&&document.readyState==="complete"'),'report navigation');
             await snapshot('after-result-navigation');
@@ -200,6 +203,7 @@ jobs:
             ensure(browserBlocked===0&&websockets===0&&!handlerError,'Unexpected page network behavior');
             console.log('LIVE_PRIVACY_VERIFICATION_PASS');
           })().catch(e=>{console.error('VERIFICATION_FAILED '+e.message);process.exitCode=1;}).finally(async()=>{
+            output('NETWORK_FINAL',{allowedReadRequests:requests,blockedPageRequests:browserBlocked,blockedProxyConnections:proxyDenied,websockets,handlerError});
             try{ws?.close();}catch{}
             try{chrome?.kill('SIGTERM');}catch{}
             for(const s of sockets)s.destroy();
