@@ -79,25 +79,43 @@ test('public report status does not collect email or submit forms', () => {
 });
 
 test('security metadata and external blank-target links retain protections', () => {
-  const htmlFiles = ['index.html', 'privacy/index.html', 'terms/index.html', 'experiment/index.html'];
-  const mainHtml = readRepositoryFile('index.html');
-  const cspMeta = tagsNamed(mainHtml, 'meta').find(
-    (tag) => (getAttribute(tag, 'http-equiv') || '').toLowerCase() === 'content-security-policy',
-  );
-
-  assert.ok(cspMeta, 'Expected Content-Security-Policy metadata');
-  const csp = getAttribute(cspMeta, 'content') || '';
-  assert.match(csp, /(?:^|;)\s*object-src\s+'none'\s*(?:;|$)/i);
-  assert.match(csp, /(?:^|;)\s*base-uri\s+'self'\s*(?:;|$)/i);
-  assert.match(csp, /(?:^|;)\s*connect-src\s+'none'\s*(?:;|$)/i);
-  assert.match(csp, /(?:^|;)\s*form-action\s+'none'\s*(?:;|$)/i);
+  const htmlFiles = ['index.html', 'privacy/index.html', 'terms/index.html', 'experiment/index.html', '404.html'];
 
   for (const relativePath of htmlFiles) {
     const html = readRepositoryFile(relativePath);
-    const policy = tagsNamed(html, 'meta').find((tag) => (getAttribute(tag, 'http-equiv') || '').toLowerCase() === 'content-security-policy');
-    const pageCsp = getAttribute(policy, 'content') || '';
-    assert.match(pageCsp, /(?:^|;)\s*connect-src\s+'none'\s*(?:;|$)/i);
-    assert.match(pageCsp, /(?:^|;)\s*form-action\s+'none'\s*(?:;|$)/i);
+    const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+    assert.ok(head, relativePath + ': missing document head');
+    const metas = tagsNamed(html, 'meta');
+    const policies = metas.filter((tag) => (getAttribute(tag, 'http-equiv') || '').toLowerCase() === 'content-security-policy');
+    const referrers = metas.filter((tag) => (getAttribute(tag, 'name') || '').toLowerCase() === 'referrer');
+    assert.equal(policies.length, 1, relativePath + ': expected exactly one CSP');
+    assert.equal(referrers.length, 1, relativePath + ': expected exactly one referrer policy');
+    assert.equal(getAttribute(referrers[0], 'content'), 'no-referrer', relativePath);
+    assert.ok(head[1].includes(policies[0]), relativePath + ': CSP must be in head');
+    assert.ok(head[1].includes(referrers[0]), relativePath + ': referrer must be in head');
+    const firstResource = head[1].search(/<(?:link|script|style|base)\b/i);
+    assert.ok(firstResource >= 0, relativePath + ': expected resource metadata');
+    assert.ok(head[1].indexOf(policies[0]) < firstResource, relativePath + ': CSP must precede resources');
+    assert.ok(head[1].indexOf(referrers[0]) < firstResource, relativePath + ': referrer must precede resources');
+
+    const expectedDirectives = [
+      "default-src 'self'",
+      relativePath === '404.html' ? "script-src 'none'" : "script-src 'self'",
+      "style-src 'self'",
+      "img-src 'self'",
+      "font-src 'self'",
+      "connect-src 'none'",
+      "form-action 'none'",
+      "object-src 'none'",
+      "base-uri 'none'",
+      "frame-src 'none'",
+      "worker-src 'none'",
+      "manifest-src 'none'",
+    ];
+    const actualDirectives = (getAttribute(policies[0], 'content') || '')
+      .split(';').map((directive) => directive.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    assert.deepEqual(actualDirectives.sort(), expectedDirectives.sort(), relativePath + ': CSP directive mismatch');
+
     const externalBlankLinks = tagsNamed(html, 'a').filter((tag) => {
       const href = getAttribute(tag, 'href') || '';
       return getAttribute(tag, 'target') === '_blank' && /^https?:\/\//i.test(href);
